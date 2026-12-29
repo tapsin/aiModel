@@ -1,6 +1,6 @@
 # aiModel
 
-Windows üzerinde GGUF modellerini OpenAI uyumlu bir HTTP API ile çalıştıran Türkçe masaüstü uygulaması. Windows x64 paketinde NVIDIA Dory 2.0 destekli llama.cpp CPU sunucusu bulunur.
+Windows üzerinde GGUF modellerini OpenAI uyumlu bir HTTP API ile çalıştıran Türkçe masaüstü uygulaması. Windows x64 üzerinde CPU, NVIDIA CUDA ve Vulkan motorlarını kullanır.
 
 ## Hızlı başlangıç
 
@@ -16,9 +16,22 @@ $headers = @{ Authorization = "Bearer $(Get-Clipboard)" }
 Invoke-RestMethod http://127.0.0.1:8092/v1/models -Headers $headers
 ```
 
+## GPU kullanımı
+
+Motoru değiştirmek için **Durdur** düğmesine bas, çalışma modunu seç ve **Başlat** düğmesine bas.
+
+| Mod | Davranış |
+| --- | --- |
+| Otomatik | CUDA, Vulkan ve CPU sırasıyla denenir. Başlangıçta çıkan motor için sıradaki seçenek kullanılır. |
+| NVIDIA CUDA / Vulkan | Seçilen motor katman sayısını bellek durumuna göre belirler. |
+| Hibrit | GPU katman sayısını elle seç. Öncelik CUDA motorundadır. |
+| CPU | Tüm katmanlar işlemcide çalışır. |
+
+GPU motorları için ilgili alt klasörde llama-server.exe ve gerekli çalışma kitaplıkları bulunmalıdır. NVIDIA göstergesi ilk ekran kartında tüm uygulamaların kullandığı toplam belleği ölçer. Üretim hızı yanıt tamamlandığında güncellenir. Dory 2.0 için 1–4 döngü seçilebilir. Düşük değerler kaliteyi etkileyebilir.
+
 ## Ayarlar
 
-- 4K ile 1M arasındaki seçimler model dosyasına göre kaydedilir. Dory 2.0 için varsayılan 128K, doğal sınır 256K'dır. 256K ve üzerinde Q8 KV önbellek ve Flash Attention açılır. Destek modele ve belleğe bağlıdır.
+- 4K ile 1M arasındaki seçimler model dosyasına göre kaydedilir. Dory 2.0 için varsayılan 128K, doğal sınır 256K'dır. CUDA ile Dory için 64K ve üzerinde, diğer durumlarda 256K ve üzerinde Q8 KV önbellek ve Flash Attention açılır. Destek modele ve belleğe bağlıdır.
 - Varsayılan modeli belirlemek için EXE yanına tek satırlık model.txt içine tam GGUF yolunu yaz veya AIMODEL_GGUF ortam değişkenini ayarla. Otomatik başlatma için `Dory.exe --start` kullan.
 - Anahtar Windows DPAPI ile kullanıcıya bağlı olarak %LOCALAPPDATA%\DoryAPI altında saklanır. Sunucu HTTP kullanır. Yerel kullanım için 127.0.0.1 adresini koru. Anahtarını ve model.txt dosyanı paylaşma.
 
@@ -35,6 +48,8 @@ cmake --build engine-build --target llama-server
 copy engine-build\bin\llama-server.exe bin\
 copy engine\LICENSE bin\LICENSE-llama.txt
 ```
+
+GPU motorları için aynı CMake komutunu ayrı yapı klasörlerinde tekrarla. Vulkan SDK ile -DGGML_VULKAN=ON, CUDA Toolkit ile -DGGML_CUDA=ON ve kartına uygun CMAKE_CUDA_ARCHITECTURES değerini kullan. RTX 3060 için değer 86. Sunucuları bin/vulkan ve bin/cuda altına kopyala. CUDA 13 için cudart64_13.dll, cublas64_13.dll ve cublasLt64_13.dll çalışma zamanında bulunmalıdır.
 
 Uygulama kodu [MIT](LICENSE) lisanslıdır. HatTURK logosu bu lisansın dışındadır. [llama.cpp kaynak sürümü](https://github.com/shan18/llama.cpp/tree/c7a2009584dce855eb7dece379010e89f1ceb521) kendi MIT lisansına tabidir.
 
@@ -60,4 +75,6 @@ Tüm bağışlar projenin geliştirilmesi ve sürdürülmesine katkı sağlar. T
 ---
 
 Made with ❤️ by Sercan Tapşin
+
+
 

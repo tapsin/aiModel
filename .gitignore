@@ -1,0 +1,7 @@
+bin/
+engine/
+engine-build/
+*.gguf
+model.txt
+*.bin
+*.ctx
